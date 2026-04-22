@@ -1,0 +1,137 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap');
+
+/* stylelint-disable at-rule-no-unknown */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 120 20% 99%;
+    --foreground: 160 20% 10%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 160 20% 10%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 160 20% 10%;
+
+    --primary: 152 60% 36%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 180 50% 40%;
+    --secondary-foreground: 0 0% 100%;
+
+    --muted: 140 15% 95%;
+    --muted-foreground: 160 10% 45%;
+
+    --accent: 42 95% 55%;
+    --accent-foreground: 30 60% 15%;
+
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 140 15% 90%;
+    --input: 140 15% 90%;
+    --ring: 152 60% 36%;
+
+    --radius: 0.75rem;
+
+    --sidebar-background: 150 20% 97%;
+    --sidebar-foreground: 160 20% 20%;
+    --sidebar-primary: 152 60% 36%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 150 25% 93%;
+    --sidebar-accent-foreground: 160 20% 15%;
+    --sidebar-border: 140 15% 90%;
+    --sidebar-ring: 152 60% 36%;
+
+    --success: 152 60% 36%;
+    --warning: 42 95% 55%;
+    --info: 200 80% 50%;
+
+    --gradient-hero: linear-gradient(135deg, hsl(152 60% 36%), hsl(180 50% 40%));
+    --gradient-hero-subtle: linear-gradient(135deg, hsl(152 60% 36% / 0.08), hsl(180 50% 40% / 0.08));
+    --gradient-accent: linear-gradient(135deg, hsl(42 95% 55%), hsl(30 90% 55%));
+
+    --font-heading: 'Plus Jakarta Sans', system-ui, sans-serif;
+    --font-body: 'Inter', system-ui, sans-serif;
+  }
+
+  .dark {
+    --background: 160 20% 6%;
+    --foreground: 140 15% 92%;
+
+    --card: 160 18% 9%;
+    --card-foreground: 140 15% 92%;
+
+    --popover: 160 18% 9%;
+    --popover-foreground: 140 15% 92%;
+
+    --primary: 152 60% 45%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 180 50% 35%;
+    --secondary-foreground: 0 0% 100%;
+
+    --muted: 160 15% 14%;
+    --muted-foreground: 140 10% 55%;
+
+    --accent: 42 85% 50%;
+    --accent-foreground: 30 60% 10%;
+
+    --destructive: 0 62% 45%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 160 15% 16%;
+    --input: 160 15% 16%;
+    --ring: 152 60% 45%;
+
+    --sidebar-background: 160 20% 8%;
+    --sidebar-foreground: 140 15% 85%;
+    --sidebar-primary: 152 60% 45%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 160 15% 14%;
+    --sidebar-accent-foreground: 140 15% 85%;
+    --sidebar-border: 160 15% 16%;
+    --sidebar-ring: 152 60% 45%;
+
+    --success: 152 60% 45%;
+    --warning: 42 85% 50%;
+    --info: 200 70% 55%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: var(--font-body);
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-heading);
+  }
+}
+
+@layer utilities {
+  .text-gradient {
+    @apply bg-clip-text text-transparent;
+    background-image: var(--gradient-hero);
+  }
+
+  .bg-hero-gradient {
+    background-image: var(--gradient-hero);
+  }
+
+  .bg-hero-subtle {
+    background-image: var(--gradient-hero-subtle);
+  }
+
+  .glass-card {
+    @apply bg-card/80 backdrop-blur-xl border border-border/50 shadow-lg;
+  }
+}
