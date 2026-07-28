@@ -1,8 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { supabase } from '@/integration/supabase/client';
 
-// Tables safe for generic helpers (RLS enforced server-side)
-export type TableName = 'profiles' | 'products' | 'orders' | 'order_items' | 'deliveries' | 'user_roles';
+// Tables safe for generic helpers. In Supabase mode, RLS is enforced server-side.
+export type TableName = 'profiles' | 'products' | 'orders' | 'order_items' | 'deliveries';
 
 export async function getAll<T = unknown>(table: TableName, opts?: {
   column?: string;

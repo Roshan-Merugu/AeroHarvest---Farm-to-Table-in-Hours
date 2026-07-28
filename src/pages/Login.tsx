@@ -19,10 +19,9 @@ const Login = () => {
 
   useEffect(() => { if (user) navigate('/dashboard', { replace: true }); }, [user, navigate]);
 
-  const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const submitLogin = async (loginEmail: string, loginPassword: string) => {
     setLoading(true);
-    const { error } = await signIn(email, password);
+    const { error } = await signIn(loginEmail, loginPassword);
     setLoading(false);
     if (error) {
       toast({ title: 'Sign in failed', description: error.message, variant: 'destructive' });
@@ -32,11 +31,16 @@ const Login = () => {
     navigate('/dashboard');
   };
 
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    submitLogin(email, password);
+  };
+
   return (
     <div className="flex min-h-screen">
       <div className="hidden lg:flex lg:w-1/2 bg-hero-gradient items-center justify-center p-12">
         <div className="max-w-md text-primary-foreground">
-          <h2 className="font-heading text-4xl font-bold mb-6">Farm to Table — In Hours, Not Days.</h2>
+          <h2 className="font-heading text-4xl font-bold mb-6">Farm to Table - In Hours, Not Days.</h2>
           <p className="text-primary-foreground/80 text-lg leading-relaxed">
             Join the fastest-growing agricultural logistics network in Southeast Asia.
           </p>
@@ -67,7 +71,7 @@ const Login = () => {
                 <a href="#" className="text-xs text-primary hover:underline">Forgot password?</a>
               </div>
               <div className="relative mt-1.5">
-                <Input id="password" type={showPassword ? 'text' : 'password'} placeholder="••••••••"
+                <Input id="password" type={showPassword ? 'text' : 'password'} placeholder="********"
                   value={password} onChange={(e) => setPassword(e.target.value)} required />
                 <button type="button" onClick={() => setShowPassword(!showPassword)}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">
@@ -76,7 +80,7 @@ const Login = () => {
               </div>
             </div>
             <Button type="submit" className="w-full bg-primary text-primary-foreground hover:bg-primary/90" disabled={loading}>
-              {loading ? 'Signing in…' : 'Sign In'}
+              {loading ? 'Signing in...' : 'Sign In'}
             </Button>
           </form>
 

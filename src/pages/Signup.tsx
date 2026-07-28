@@ -33,7 +33,7 @@ const Signup = () => {
       return;
     }
     setLoading(true);
-    const { error } = await signUp({
+    const { error, needsEmailConfirmation } = await signUp({
       email: form.email,
       password: form.password,
       name: form.name,
@@ -47,6 +47,11 @@ const Signup = () => {
       toast({ title: 'Sign up failed', description: error.message, variant: 'destructive' });
       return;
     }
+    if (needsEmailConfirmation) {
+      toast({ title: 'Check your email', description: 'Confirm your account before signing in.' });
+      navigate('/login');
+      return;
+    }
     toast({ title: 'Account created!', description: 'Welcome to AeroHarvest.' });
     navigate('/dashboard');
   };
@@ -57,7 +62,7 @@ const Signup = () => {
         <div className="max-w-md text-primary-foreground">
           <h2 className="font-heading text-4xl font-bold mb-6">Join AeroHarvest Today</h2>
           <p className="text-primary-foreground/80 text-lg leading-relaxed">
-            Whether you're a farmer looking to reach more buyers or a restaurant seeking the freshest produce — we've got you covered.
+            Whether you're a farmer looking to reach more buyers or a restaurant seeking the freshest produce - we've got you covered.
           </p>
         </div>
       </div>
@@ -80,7 +85,7 @@ const Signup = () => {
                 className={`flex-1 rounded-md py-2 text-sm font-medium transition-colors ${
                   accountType === type ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
                 }`}>
-                {type === 'farmer' ? '🌾 Farmer' : '🍽️ Restaurant'}
+                {type === 'farmer' ? 'Farmer' : 'Restaurant'}
               </button>
             ))}
           </div>
@@ -114,7 +119,7 @@ const Signup = () => {
                 <Label htmlFor="password">Password</Label>
                 <div className="relative mt-1">
                   <Input id="password" type={showPassword ? 'text' : 'password'} value={form.password}
-                    onChange={set('password')} placeholder="••••••••" required minLength={6} />
+                    onChange={set('password')} placeholder="********" required minLength={6} />
                   <button type="button" onClick={() => setShowPassword(!showPassword)}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -124,7 +129,7 @@ const Signup = () => {
               <div>
                 <Label htmlFor="confirmPassword">Confirm Password</Label>
                 <Input id="confirmPassword" type="password" value={form.confirmPassword}
-                  onChange={set('confirmPassword')} placeholder="••••••••" required className="mt-1" />
+                  onChange={set('confirmPassword')} placeholder="********" required className="mt-1" />
               </div>
             </div>
             <div className="flex items-start gap-2 pt-1">
@@ -135,7 +140,7 @@ const Signup = () => {
               </Label>
             </div>
             <Button type="submit" className="w-full bg-primary text-primary-foreground hover:bg-primary/90" disabled={loading}>
-              {loading ? 'Creating account…' : 'Create Account'}
+              {loading ? 'Creating account...' : 'Create Account'}
             </Button>
           </form>
 

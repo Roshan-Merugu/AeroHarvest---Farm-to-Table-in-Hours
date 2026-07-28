@@ -7,7 +7,7 @@ export function ProtectedRoute({ children }: { children: ReactNode }) {
   if (loading) {
     return (
       <div className="flex h-screen items-center justify-center text-muted-foreground">
-        Loading…
+        Loading...
       </div>
     );
   }

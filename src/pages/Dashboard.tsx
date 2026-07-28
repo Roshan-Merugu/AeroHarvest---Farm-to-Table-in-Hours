@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  Home, Package, ShoppingCart, Truck, BarChart3, Users, Settings,
+  Home, Package, ShoppingCart, Truck, BarChart3, Settings,
   Bell, Search, Sun, Moon, Menu, LogOut, Plus, Pencil, Trash2,
 } from 'lucide-react';
 import logoImg from '@/assets/logo.jpg';
@@ -53,15 +53,21 @@ const freshnessColors: Record<string, string> = {
   aging: 'bg-destructive/15 text-destructive border-destructive/30',
 };
 
+const DEFAULT_PRODUCT_UNIT = 'kg';
+const DEFAULT_PRODUCT_FRESHNESS = 'fresh';
+
 interface Product {
   id: string; farmer_id: string; name: string; category: string;
-  price: number; quantity: number; unit: string; image_url: string | null;
-  freshness_status: string; available: boolean;
+  price: number; quantity: number; image_url: string | null; created_at?: string;
 }
 
 interface Order {
   id: string; restaurant_id: string; status: string; total_price: number;
-  delivery_address: string | null; created_at: string;
+  created_at: string;
+}
+
+function getErrorMessage(error: unknown) {
+  return error instanceof Error ? error.message : 'Something went wrong.';
 }
 
 const Dashboard = () => {
@@ -72,7 +78,7 @@ const Dashboard = () => {
   const navigate = useNavigate();
 
   if (loading || !role) {
-    return <div className="flex h-screen items-center justify-center text-muted-foreground">Loading dashboard…</div>;
+    return <div className="flex h-screen items-center justify-center text-muted-foreground">Loading dashboard...</div>;
   }
 
   const links = sidebarLinks[role];
@@ -186,7 +192,7 @@ function OverviewView({ role }: { role: Role }) {
 
   const revenue = orders.reduce((s, o) => s + Number(o.total_price || 0), 0);
   const cards = [
-    { label: 'Active Listings', value: products.filter(p => p.available).length, icon: Package, color: 'text-primary' },
+    { label: 'Active Listings', value: products.length, icon: Package, color: 'text-primary' },
     { label: role === 'admin' ? 'Total Orders' : 'Orders', value: orders.length, icon: ShoppingCart, color: 'text-secondary' },
     { label: 'Pending', value: orders.filter(o => o.status === 'pending').length, icon: Truck, color: 'text-warning' },
     { label: 'Revenue', value: `$${revenue.toFixed(2)}`, icon: BarChart3, color: 'text-success' },
@@ -196,7 +202,7 @@ function OverviewView({ role }: { role: Role }) {
     <div className="space-y-6">
       <div>
         <h1 className="font-heading text-2xl font-bold text-foreground">Dashboard Overview</h1>
-        <p className="text-muted-foreground mt-1 capitalize">{role} dashboard — live data from your workspace.</p>
+        <p className="text-muted-foreground mt-1 capitalize">{role} dashboard - live data from your workspace.</p>
       </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {cards.map((c) => (
@@ -205,7 +211,7 @@ function OverviewView({ role }: { role: Role }) {
               <span className="text-sm text-muted-foreground">{c.label}</span>
               <c.icon className={`h-5 w-5 ${c.color}`} />
             </div>
-            <p className="font-heading text-3xl font-bold text-foreground">{loading ? '—' : c.value}</p>
+            <p className="font-heading text-3xl font-bold text-foreground">{loading ? '-' : c.value}</p>
           </div>
         ))}
       </div>
@@ -215,7 +221,7 @@ function OverviewView({ role }: { role: Role }) {
           <h2 className="font-heading text-lg font-semibold text-foreground">Recent Orders</h2>
         </div>
         {loading ? (
-          <div className="p-8 text-center text-muted-foreground text-sm">Loading…</div>
+          <div className="p-8 text-center text-muted-foreground text-sm">Loading...</div>
         ) : orders.length === 0 ? (
           <div className="p-8 text-center text-muted-foreground text-sm">No orders yet.</div>
         ) : (
@@ -261,8 +267,8 @@ function FarmerListingsView({ farmerId }: { farmerId: string }) {
     try {
       const data = await getAll<Product>('products', { filters: { farmer_id: farmerId }, column: 'created_at' });
       setItems(data);
-    } catch (e: any) {
-      toast({ title: 'Failed to load listings', description: e.message, variant: 'destructive' });
+    } catch (e: unknown) {
+      toast({ title: 'Failed to load listings', description: getErrorMessage(e), variant: 'destructive' });
     } finally { setLoading(false); }
   };
 
@@ -274,8 +280,8 @@ function FarmerListingsView({ farmerId }: { farmerId: string }) {
       await deleteRecord('products', id);
       toast({ title: 'Listing deleted' });
       load();
-    } catch (e: any) {
-      toast({ title: 'Delete failed', description: e.message, variant: 'destructive' });
+    } catch (e: unknown) {
+      toast({ title: 'Delete failed', description: getErrorMessage(e), variant: 'destructive' });
     }
   };
 
@@ -293,7 +299,7 @@ function FarmerListingsView({ farmerId }: { farmerId: string }) {
       </div>
 
       {loading ? (
-        <div className="text-center py-16 text-muted-foreground text-sm">Loading…</div>
+        <div className="text-center py-16 text-muted-foreground text-sm">Loading...</div>
       ) : items.length === 0 ? (
         <div className="rounded-xl border border-dashed border-border p-12 text-center">
           <Package className="h-10 w-10 text-muted-foreground mx-auto mb-3 opacity-50" />
@@ -306,13 +312,13 @@ function FarmerListingsView({ farmerId }: { farmerId: string }) {
             <div key={p.id} className="rounded-xl border border-border bg-card p-6">
               <div className="flex items-center justify-between mb-3">
                 <h3 className="font-heading font-semibold text-foreground">{p.name}</h3>
-                <Badge variant="outline" className={`text-xs ${freshnessColors[p.freshness_status] ?? ''}`}>
-                  {p.freshness_status}
+                <Badge variant="outline" className={`text-xs ${freshnessColors[DEFAULT_PRODUCT_FRESHNESS] ?? ''}`}>
+                  {DEFAULT_PRODUCT_FRESHNESS}
                 </Badge>
               </div>
               <p className="text-sm text-muted-foreground mb-1">Category: {p.category}</p>
-              <p className="text-sm text-muted-foreground mb-1">Quantity: {p.quantity} {p.unit}</p>
-              <p className="text-sm font-medium text-foreground">${Number(p.price).toFixed(2)}/{p.unit}</p>
+              <p className="text-sm text-muted-foreground mb-1">Quantity: {p.quantity} {DEFAULT_PRODUCT_UNIT}</p>
+              <p className="text-sm font-medium text-foreground">${Number(p.price).toFixed(2)}/{DEFAULT_PRODUCT_UNIT}</p>
               <div className="mt-4 flex gap-2">
                 <Button variant="outline" size="sm" className="flex-1"
                   onClick={() => { setEditing(p); setDialogOpen(true); }}>
@@ -355,8 +361,8 @@ function BrowseProduceView({ role }: { role: Role }) {
       try {
         const data = await getAll<Product>('products', { column: 'created_at' });
         setItems(data);
-      } catch (e: any) {
-        toast({ title: 'Failed to load produce', description: e.message, variant: 'destructive' });
+      } catch (e: unknown) {
+        toast({ title: 'Failed to load produce', description: getErrorMessage(e), variant: 'destructive' });
       } finally { setLoading(false); }
     })();
   }, []);
@@ -380,15 +386,15 @@ function BrowseProduceView({ role }: { role: Role }) {
     try {
       const qty = 1;
       const total = Number(p.price) * qty;
-      const newOrder: any = await createRecord('orders', {
-        restaurant_id: user.id, status: 'pending', total_price: total, delivery_address: null,
+      const newOrder = await createRecord<Order>('orders', {
+        restaurant_id: user.id, status: 'pending', total_price: total,
       });
       await createRecord('order_items', {
         order_id: newOrder.id, product_id: p.id, quantity: qty, price: p.price,
       });
-      toast({ title: 'Order placed', description: `${p.name} × ${qty} — $${total.toFixed(2)}` });
-    } catch (e: any) {
-      toast({ title: 'Order failed', description: e.message, variant: 'destructive' });
+      toast({ title: 'Order placed', description: `${p.name} x ${qty} - $${total.toFixed(2)}` });
+    } catch (e: unknown) {
+      toast({ title: 'Order failed', description: getErrorMessage(e), variant: 'destructive' });
     }
   };
 
@@ -402,7 +408,7 @@ function BrowseProduceView({ role }: { role: Role }) {
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input placeholder="Search produce…" value={query}
+          <Input placeholder="Search produce..." value={query}
             onChange={(e) => { setQuery(e.target.value); setPage(0); }} className="pl-9" />
         </div>
         <div className="flex gap-2 flex-wrap">
@@ -417,7 +423,7 @@ function BrowseProduceView({ role }: { role: Role }) {
       </div>
 
       {loading ? (
-        <div className="text-center py-16 text-muted-foreground text-sm">Loading…</div>
+        <div className="text-center py-16 text-muted-foreground text-sm">Loading...</div>
       ) : filtered.length === 0 ? (
         <div className="rounded-xl border border-dashed border-border p-12 text-center">
           <Package className="h-10 w-10 text-muted-foreground mx-auto mb-3 opacity-50" />
@@ -429,21 +435,21 @@ function BrowseProduceView({ role }: { role: Role }) {
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {paged.map((p) => (
               <div key={p.id} className="rounded-xl border border-border bg-card overflow-hidden hover:shadow-lg hover:shadow-primary/5 transition-all">
-                <div className="h-32 bg-hero-subtle flex items-center justify-center text-4xl">
-                  {p.category === 'Herbs' ? '🌿' : p.category === 'Fruits' ? '🍉' : p.category === 'Grains' ? '🌾' : '🥬'}
+                <div className="h-32 bg-hero-subtle flex items-center justify-center">
+                  <Package className="h-10 w-10 text-primary/60" />
                 </div>
                 <div className="p-5">
                   <div className="flex items-center justify-between mb-2">
                     <h3 className="font-heading font-semibold text-foreground">{p.name}</h3>
-                    <Badge variant="outline" className={`text-xs ${freshnessColors[p.freshness_status] ?? ''}`}>
-                      {p.freshness_status}
+                    <Badge variant="outline" className={`text-xs ${freshnessColors[DEFAULT_PRODUCT_FRESHNESS] ?? ''}`}>
+                      {DEFAULT_PRODUCT_FRESHNESS}
                     </Badge>
                   </div>
-                  <p className="text-sm text-muted-foreground">{p.category} · {p.quantity} {p.unit} available</p>
+                  <p className="text-sm text-muted-foreground">{p.category} - {p.quantity} {DEFAULT_PRODUCT_UNIT} available</p>
                   <div className="flex items-center justify-between mt-4">
                     <p className="font-heading text-lg font-bold text-foreground">
                       ${Number(p.price).toFixed(2)}
-                      <span className="text-sm font-normal text-muted-foreground">/{p.unit}</span>
+                      <span className="text-sm font-normal text-muted-foreground">/{DEFAULT_PRODUCT_UNIT}</span>
                     </p>
                     {role === 'restaurant' && (
                       <Button size="sm" onClick={() => order(p)}
@@ -478,8 +484,8 @@ function OrdersView({ role }: { role: Role }) {
       try {
         const data = await getAll<Order>('orders', { column: 'created_at' });
         setOrders(data);
-      } catch (e: any) {
-        toast({ title: 'Failed to load orders', description: e.message, variant: 'destructive' });
+      } catch (e: unknown) {
+        toast({ title: 'Failed to load orders', description: getErrorMessage(e), variant: 'destructive' });
       } finally { setLoading(false); }
     })();
   }, []);
@@ -495,7 +501,7 @@ function OrdersView({ role }: { role: Role }) {
 
       <div className="rounded-xl border border-border bg-card overflow-hidden">
         {loading ? (
-          <div className="p-10 text-center text-muted-foreground text-sm">Loading…</div>
+          <div className="p-10 text-center text-muted-foreground text-sm">Loading...</div>
         ) : orders.length === 0 ? (
           <div className="p-10 text-center text-muted-foreground text-sm">No orders yet.</div>
         ) : (

@@ -12,10 +12,13 @@ export interface ProductFormValues {
   category: string;
   price: number;
   quantity: number;
-  unit: string;
-  freshness_status: string;
+  displayUnit: string;
+  freshnessLabel: string;
   image_url?: string | null;
-  available: boolean;
+}
+
+function getErrorMessage(error: unknown) {
+  return error instanceof Error ? error.message : 'Something went wrong.';
 }
 
 export function ProductFormDialog({
@@ -30,8 +33,8 @@ export function ProductFormDialog({
   const { toast } = useToast();
   const [saving, setSaving] = useState(false);
   const [v, setV] = useState<ProductFormValues>({
-    name: '', category: 'Vegetables', price: 0, quantity: 0, unit: 'kg',
-    freshness_status: 'fresh', image_url: '', available: true,
+    name: '', category: 'Vegetables', price: 0, quantity: 0, displayUnit: 'kg',
+    freshnessLabel: 'fresh', image_url: '',
   });
 
   useEffect(() => {
@@ -42,10 +45,9 @@ export function ProductFormDialog({
         category: initial?.category ?? 'Vegetables',
         price: Number(initial?.price ?? 0),
         quantity: Number(initial?.quantity ?? 0),
-        unit: initial?.unit ?? 'kg',
-        freshness_status: initial?.freshness_status ?? 'fresh',
+        displayUnit: initial?.displayUnit ?? 'kg',
+        freshnessLabel: initial?.freshnessLabel ?? 'fresh',
         image_url: initial?.image_url ?? '',
-        available: initial?.available ?? true,
       });
     }
   }, [open, initial]);
@@ -54,14 +56,21 @@ export function ProductFormDialog({
     e.preventDefault();
     setSaving(true);
     try {
-      const payload = { ...v, farmer_id: farmerId };
+      const payload = {
+        farmer_id: farmerId,
+        name: v.name,
+        category: v.category,
+        price: v.price,
+        quantity: v.quantity,
+        image_url: v.image_url || null,
+      };
       if (v.id) await updateRecord('products', v.id, payload);
       else await createRecord('products', payload);
       toast({ title: v.id ? 'Listing updated' : 'Listing added' });
       onOpenChange(false);
       onSaved();
-    } catch (err: any) {
-      toast({ title: 'Save failed', description: err.message, variant: 'destructive' });
+    } catch (err: unknown) {
+      toast({ title: 'Save failed', description: getErrorMessage(err), variant: 'destructive' });
     } finally { setSaving(false); }
   };
 
@@ -80,7 +89,7 @@ export function ProductFormDialog({
             </div>
             <div><Label>Freshness</Label>
               <select className="mt-1 w-full h-10 rounded-md border border-input bg-background px-3 text-sm"
-                value={v.freshness_status} onChange={(e) => setV({ ...v, freshness_status: e.target.value })}>
+                value={v.freshnessLabel} onChange={(e) => setV({ ...v, freshnessLabel: e.target.value })}>
                 <option value="just-harvested">Just harvested</option>
                 <option value="fresh">Fresh</option>
                 <option value="good">Good</option>
@@ -93,13 +102,13 @@ export function ProductFormDialog({
               onChange={(e) => setV({ ...v, price: Number(e.target.value) })} required /></div>
             <div><Label>Quantity</Label><Input type="number" step="0.01" min="0" value={v.quantity}
               onChange={(e) => setV({ ...v, quantity: Number(e.target.value) })} required /></div>
-            <div><Label>Unit</Label><Input value={v.unit} onChange={(e) => setV({ ...v, unit: e.target.value })} /></div>
+            <div><Label>Unit</Label><Input value={v.displayUnit} onChange={(e) => setV({ ...v, displayUnit: e.target.value })} /></div>
           </div>
           <div><Label>Image URL (optional)</Label><Input value={v.image_url ?? ''}
-            onChange={(e) => setV({ ...v, image_url: e.target.value })} placeholder="https://…" /></div>
+            onChange={(e) => setV({ ...v, image_url: e.target.value })} placeholder="https://..." /></div>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
-            <Button type="submit" disabled={saving}>{saving ? 'Saving…' : 'Save'}</Button>
+            <Button type="submit" disabled={saving}>{saving ? 'Saving...' : 'Save'}</Button>
           </DialogFooter>
         </form>
       </DialogContent>
