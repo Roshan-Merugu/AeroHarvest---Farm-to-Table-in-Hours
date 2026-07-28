@@ -29,7 +29,7 @@ export function CTASection() {
                 </Button>
               </Link>
               <Link to="/login">
-                <Button size="lg" variant="outline" className="border-primary-foreground/30 text-black hover:bg-primary-foreground/10">
+                <Button size="lg" variant="outline" className="border-primary-foreground/30 text-white hover:bg-primary-foreground/10">
                   Log In
                 </Button>
               </Link>
